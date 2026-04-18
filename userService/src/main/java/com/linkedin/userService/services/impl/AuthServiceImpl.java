@@ -27,6 +27,11 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public UserDTO signUp(SignupResponseDTO signupResponseDTO) {
 
+        boolean exists = userRepository.existsByEmail(signupResponseDTO.getEmail());
+        if(exists) {
+            throw new BadRequestException("User already exists with email : "+signupResponseDTO.getEmail());
+        }
+
         User user = modelMapper.map(signupResponseDTO, User.class);
         user.setPassword(PasswordUtil.hashPassword(signupResponseDTO.getPassword()));
 
